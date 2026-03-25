@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KPI Management System 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+<style>
+:root{
+  --navy:#0F172A;--navy-l:#1E293B;--blue:#3B82F6;--blue-d:#2563EB;--blue-ll:#DBEAFE;
+  --teal:#0D9488;--teal-l:#CCFBF1;--green:#16A34A;--green-l:#DCFCE7;
+  --orange:#EA580C;--orange-l:#FFF7ED;--red:#DC2626;--red-l:#FEF2F2;
+  --purple:#7C3AED;--purple-l:#EDE9FE;--amber:#D97706;--amber-l:#FFFBEB;
+  --bg:#F8FAFC;--card:#FFFFFF;--text:#0F172A;--muted:#64748B;--border:#E2E8F0;
+  --radius:12px;--shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:0 4px 6px rgba(0,0,0,.07),0 2px 4px rgba(0,0,0,.04);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.app{display:flex;min-height:100vh}
+.sidebar{width:270px;background:var(--navy);color:#fff;display:flex;flex-direction:column;flex-shrink:0;position:fixed;top:0;left:0;height:100vh;z-index:50}
+.sidebar-header{padding:20px 22px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:12px}
+.sidebar-logo{width:36px;height:36px;background:linear-gradient(135deg,var(--blue),var(--teal));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900}
+.sidebar-header h2{font-size:15px;font-weight:800;letter-spacing:-.3px}
+.sidebar-header p{font-size:10px;opacity:.4;margin-top:1px}
+.sidebar-nav{flex:1;padding:12px;overflow-y:auto}
+.nav-section{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:rgba(255,255,255,.25);padding:16px 12px 6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:500;transition:all .15s;color:rgba(255,255,255,.6)}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav-item.active{background:rgba(59,130,246,.15);color:var(--blue);font-weight:700}
+.nav-item i{width:18px;text-align:center;font-size:14px}
+.nav-badge{margin-left:auto;background:var(--orange);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px}
+.sidebar-user{padding:16px 20px;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;cursor:pointer}
+.sidebar-user:hover{background:rgba(255,255,255,.04)}
+.user-avatar{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff}
+.user-info{flex:1}
+.user-name{font-size:12px;font-weight:700}
+.user-role{font-size:10px;opacity:.4}
+.main{flex:1;margin-left:270px;display:flex;flex-direction:column}
+.topbar{background:#fff;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:40}
+.topbar h1{font-size:18px;font-weight:800;color:var(--navy)}
+.topbar-sub{font-size:12px;color:var(--muted);margin-top:1px}
+.topbar-actions{display:flex;gap:8px;align-items:center}
+.content{flex:1;padding:24px 28px;overflow-y:auto}
+.btn{padding:8px 18px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-success{background:var(--green);color:#fff}
+.btn-danger{background:var(--red);color:#fff}
+.btn-warning{background:var(--amber);color:#fff}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--text)}
+.btn-outline:hover{border-color:var(--blue);color:var(--blue)}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-xs{padding:3px 8px;font-size:11px}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.card-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-body{padding:20px 22px}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{padding:20px;border-radius:var(--radius);background:#fff;box-shadow:var(--shadow);display:flex;align-items:flex-start;gap:14px;transition:all .2s;border:1px solid transparent}
+.stat-card:hover{border-color:var(--blue);box-shadow:var(--shadow-md)}
+.stat-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.stat-value{font-size:28px;font-weight:800;line-height:1}
+.stat-label{font-size:11px;color:var(--muted);margin-top:3px;font-weight:500}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead th{background:#F8FAFC;padding:11px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);text-align:left;border-bottom:2px solid var(--border);white-space:nowrap}
+tbody td{padding:12px 14px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:hover{background:#F1F5F9}
+tbody tr{transition:background .1s}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}
+.badge-draft{background:#F1F5F9;color:#475569}
+.badge-pending{background:var(--orange-l);color:var(--orange)}
+.badge-approved{background:var(--green-l);color:var(--green)}
+.badge-rejected{background:var(--red-l);color:var(--red)}
+.badge-acknowledged{background:var(--blue-ll);color:var(--blue-d)}
+.badge-edit-pending{background:#FEF3C7;color:#92400E}
+.badge-company{background:var(--purple-l);color:var(--purple)}
+.badge-team{background:var(--teal-l);color:var(--teal)}
+.badge-individual{background:var(--amber-l);color:var(--amber)}
+.kpi-type{padding:3px 10px;border-radius:6px;font-size:11px;font-weight:600;white-space:nowrap}
+.type-joint{background:#EDE9FE;color:#6D28D9}
+.type-team{background:#DBEAFE;color:#2563EB}
+.type-indy{background:#FEF3C7;color:#B45309}
+.type-corporate{background:#D1FAE5;color:#059669}
+.type-culture{background:#FCE7F3;color:#BE185D}
+.tabs{display:flex;gap:2px;background:#F1F5F9;border-radius:10px;padding:3px;margin-bottom:20px;width:fit-content}
+.tab{padding:8px 18px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;background:transparent;color:var(--muted);transition:all .15s}
+.tab.active{background:#fff;color:var(--text);box-shadow:var(--shadow)}
+.filter-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+.filter-select{padding:8px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;background:#fff;cursor:pointer;min-width:140px}
+.filter-select:focus{outline:none;border-color:var(--blue)}
+.search-box{padding:8px 14px 8px 36px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E") no-repeat 10px center;width:260px}
+.search-box:focus{outline:none;border-color:var(--blue)}
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:100;display:flex;align-items:center;justify-content:center;animation:fadeIn .2s}
+.modal{background:#fff;border-radius:16px;width:95%;max-width:720px;max-height:90vh;overflow-y:auto;animation:slideUp .25s}
+.modal-lg{max-width:900px}
+.modal-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-header h2{font-size:18px;font-weight:800}
+.modal-body{padding:20px 24px}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);padding:4px}
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.3px}
+.form-input,.form-select,.form-textarea{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;transition:border .15s;background:#fff}
+.form-input:focus,.form-select:focus,.form-textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,130,246,.1)}
+.form-textarea{min-height:80px;resize:vertical}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.score-table{width:100%;border-collapse:collapse}
+.score-table th,.score-table td{border:1px solid var(--border);padding:8px 10px;font-size:12px;text-align:center}
+.score-table thead th{background:var(--navy);color:#fff;font-size:11px;font-weight:700}
+.score-table .cat-header{background:#F1F5F9;font-weight:700;text-align:left;font-size:12px}
+.score-table .kpi-row td{text-align:left}
+.score-table .kpi-row td:first-child{padding-left:20px}
+.score-input{width:50px;padding:4px;border:1px solid var(--border);border-radius:4px;text-align:center;font-size:12px;font-family:inherit}
+.score-input:focus{outline:none;border-color:var(--blue)}
+.weight-cell{background:#FAFAFA;font-weight:700;color:var(--blue-d)}
+.total-row{background:#F8FAFC;font-weight:800}
+.total-row td{border-top:2px solid var(--navy)}
+.weight-matrix{width:100%;border-collapse:collapse;margin:16px 0}
+.weight-matrix th,.weight-matrix td{border:1px solid var(--border);padding:10px;text-align:center;font-size:13px}
+.weight-matrix thead th{background:var(--navy);color:#fff;font-weight:700}
+.weight-matrix tbody td{font-weight:600}
+.weight-matrix .row-label{text-align:left;font-weight:700;background:#F8FAFC}
+.weight-edit-input{width:60px;padding:4px 6px;border:1.5px solid var(--blue);border-radius:4px;text-align:center;font-size:13px;font-weight:700;font-family:inherit;background:#EFF6FF}
+.weight-edit-input:focus{outline:none;box-shadow:0 0 0 2px rgba(59,130,246,.2)}
+.breadcrumb{display:flex;align-items:center;gap:6px;margin-bottom:16px;font-size:13px}
+.breadcrumb-item{color:var(--muted);cursor:pointer;font-weight:500;transition:color .15s}
+.breadcrumb-item:hover{color:var(--blue)}
+.breadcrumb-item.current{color:var(--text);font-weight:700;cursor:default}
+.breadcrumb-sep{color:var(--border);font-size:12px}
+.notif-bar{position:fixed;top:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:8px}
+.notif{padding:14px 20px;border-radius:10px;color:#fff;font-size:13px;font-weight:600;box-shadow:0 4px 20px rgba(0,0,0,.15);animation:slideIn .3s;display:flex;align-items:center;gap:10px;min-width:300px}
+.notif-success{background:var(--green)}
+.notif-info{background:var(--blue)}
+.notif-warning{background:var(--amber)}
+.role-switcher{display:flex;gap:3px;padding:3px;background:var(--bg);border-radius:10px;flex-wrap:wrap}
+.role-btn{padding:5px 10px;border:none;border-radius:7px;font-size:10px;font-weight:700;cursor:pointer;transition:all .15s;background:transparent;color:var(--muted);white-space:nowrap}
+.role-btn.active{background:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(59,130,246,.2)}
+.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.team-card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;cursor:pointer;transition:all .2s;border:2px solid transparent;position:relative;overflow:hidden}
+.team-card:hover{border-color:var(--blue);transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.team-card-accent{position:absolute;top:0;left:0;right:0;height:4px}
+.team-card h3{font-size:14px;font-weight:700;margin-bottom:4px}
+.team-card .dept{font-size:11px;color:var(--muted);font-weight:600}
+.team-card .kpi-count{display:flex;gap:12px;margin-top:12px}
+.team-card .kpi-count span{font-size:12px;color:var(--muted)}
+.team-card .kpi-count strong{color:var(--text)}
+.period-switch{display:flex;gap:4px;padding:3px;background:#F1F5F9;border-radius:8px}
+.period-btn{padding:6px 14px;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;background:transparent;color:var(--muted);transition:all .15s}
+.period-btn.active{background:#fff;color:var(--text);box-shadow:var(--shadow)}
+.flow-visual{display:flex;align-items:center;gap:0;padding:20px 0;overflow-x:auto}
+.flow-node{display:flex;flex-direction:column;align-items:center;flex-shrink:0}
+.flow-circle{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;transition:all .2s}
+.flow-connector{width:48px;height:2px;flex-shrink:0;margin-bottom:18px}
+.flow-node-label{font-size:10px;margin-top:4px;color:var(--muted);font-weight:600;text-align:center;max-width:80px}
+.perm-badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;letter-spacing:.3px}
+.perm-all{background:#DCFCE7;color:#166534}
+.perm-team{background:#DBEAFE;color:#1E40AF}
+.perm-sub{background:#FEF3C7;color:#92400E}
+.perm-self{background:#F1F5F9;color:#475569}
+.perm-edit{background:#EDE9FE;color:#5B21B6}
+.perm-none{background:#FEF2F2;color:#991B1B}
+.emp-card{background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:12px;transition:all .15s}
+.emp-card:hover{border-color:var(--blue);box-shadow:var(--shadow)}
+.locked-indicator{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:700;background:#FEF2F2;color:#991B1B}
+.edit-indicator{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:700;background:#FEF3C7;color:#92400E}
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-state i{font-size:48px;margin-bottom:16px;opacity:.3}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(50px)}to{opacity:1;transform:translateX(0)}}
+@media(max-width:1024px){.stats-row{grid-template-columns:repeat(2,1fr)}.team-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){.sidebar{display:none}.main{margin-left:0}.stats-row{grid-template-columns:1fr}.content{padding:16px}.form-row,.form-row-3{grid-template-columns:1fr}.team-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useCallback, useMemo } = React;
+
+// ══════════════════════════════════════════════════
+// ROLE HIERARCHY & VISIBILITY RULES
+// ══════════════════════════════════════════════════
+// Tier 1: MD, Director, HR → see ALL KPIs across all teams
+// Tier 2: Senior Manager → see own KPIs + peer Senior Managers in same team, NOT subordinates of other teams
+// Tier 3: Manager, Asst. Manager, Senior Officer → own KPIs + subordinates in own team
+// Tier 4: Junior (Officer, Staff) → only own KPIs
+
+const VISIBILITY_TIER = {
+  'MD':1, 'Director':1, 'HR':1,
+  'Senior Manager':2,
+  'Manager':3, 'Asst. Manager':3, 'Senior Officer':3,
+  'Supervisor':3,
+  'Officer':4, 'Junior':4, 'Staff':4,
+};
+
+const EDIT_ROLES = ['MD','Director','Senior Manager']; // can edit KPIs
+const APPROVE_ROLES = ['MD']; // final approve always MD
+
+const POSITION_LEVELS_ORDER = ['MD','Director','Senior Manager','Manager','Asst. Manager','Supervisor','Senior Officer','Officer','Junior','Staff'];
+
+// ══════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════
+const DEPARTMENTS = [
+  { id:'corp', name:'Corporate', color:'#7C3AED' },
+  { id:'strategy', name:'Strategic Planning', color:'#2563EB' },
+  { id:'cas', name:'CAS', color:'#0891B2' },
+  { id:'we', name:'WE', color:'#059669' },
+  { id:'hr', name:'HR', color:'#D97706' },
+  { id:'ga', name:'GA', color:'#9333EA' },
+  { id:'it', name:'IT', color:'#DC2626' },
+  { id:'bcd', name:'BCD', color:'#0D9488' },
+  { id:'innovation', name:'Innovation', color:'#7C3AED' },
+  { id:'brand', name:'Brand & DigiM', color:'#DB2777' },
+  { id:'sales', name:'Sales Team', color:'#EA580C' },
+  { id:'ed_prod', name:'ED-Production', color:'#4F46E5' },
+  { id:'ed_creative', name:'ED-Creative', color:'#BE185D' },
+];
+
+const TEAMS_INIT = [
+  { id:'t_company', name:'Company KPIs', dept:'corp', subTeams:[] },
+  { id:'t_strategy', name:'Strategic Planning', dept:'strategy', subTeams:['Strategy Analysis','Business Development'] },
+  { id:'t_cas', name:'CAS', dept:'cas', subTeams:['Customer Service','After Sales'] },
+  { id:'t_we', name:'WE', dept:'we', subTeams:['Wholesale','E-Commerce'] },
+  { id:'t_hr', name:'HR', dept:'hr', subTeams:['Recruitment','People Development','Compensation & Benefits'] },
+  { id:'t_ga', name:'GA', dept:'ga', subTeams:['Facilities','Procurement'] },
+  { id:'t_it', name:'IT', dept:'it', subTeams:['Infrastructure','Application Development'] },
+  { id:'t_bcd', name:'BCD', dept:'bcd', subTeams:['Business Continuity','Data Analytics'] },
+  { id:'t_innovation', name:'Innovation', dept:'innovation', subTeams:['R&D','New Products'] },
+  { id:'t_brand', name:'Brand & DigiM', dept:'brand', subTeams:['Digital Marketing','Brand Communication'] },
+  { id:'t_sales', name:'Sales Team', dept:'sales', subTeams:['Key Account','Retail Sales','Online Sales'] },
+  { id:'t_ed_prod', name:'ED-Production', dept:'ed_prod', subTeams:['Production Planning','Quality Control'] },
+  { id:'t_ed_creative', name:'ED-Creative', dept:'ed_creative', subTeams:['Creative Design','Content Production'] },
+];
+
+const EMPLOYEES_INIT = [
+  { id:'u1', name:'คุณวิชัย', position:'MD', dept:'corp', team:'t_company', reportTo:null, color:'#7C3AED' },
+  { id:'u2', name:'คุณสมศรี', position:'Director', dept:'sales', team:'t_sales', reportTo:'u1', color:'#EA580C' },
+  { id:'u3', name:'คุณอนันต์', position:'Director', dept:'brand', team:'t_brand', reportTo:'u1', color:'#DB2777' },
+  { id:'u4', name:'คุณพิชัย', position:'HR', dept:'hr', team:'t_hr', reportTo:'u1', color:'#D97706' },
+  { id:'u5', name:'คุณปรีชา', position:'Director', dept:'strategy', team:'t_strategy', reportTo:'u1', color:'#2563EB' },
+  { id:'u6', name:'คุณรัตนา', position:'Senior Manager', dept:'sales', team:'t_sales', reportTo:'u2', color:'#F97316' },
+  { id:'u7', name:'คุณนภา', position:'Manager', dept:'sales', team:'t_sales', reportTo:'u6', color:'#EA580C' },
+  { id:'u8', name:'คุณธนา', position:'Officer', dept:'sales', team:'t_sales', reportTo:'u7', color:'#FB923C' },
+  { id:'u9', name:'คุณสุดา', position:'Senior Officer', dept:'brand', team:'t_brand', reportTo:'u3', color:'#EC4899' },
+  { id:'u10', name:'คุณแก้ว', position:'Manager', dept:'it', team:'t_it', reportTo:'u1', color:'#DC2626' },
+  { id:'u11', name:'คุณกมล', position:'Senior Manager', dept:'brand', team:'t_brand', reportTo:'u3', color:'#BE185D' },
+  { id:'u12', name:'คุณสมชาย', position:'Officer', dept:'brand', team:'t_brand', reportTo:'u11', color:'#F472B6' },
+  { id:'u13', name:'คุณวรรณ', position:'Junior', dept:'sales', team:'t_sales', reportTo:'u7', color:'#FDBA74' },
+  { id:'u14', name:'คุณอาทิตย์', position:'Asst. Manager', dept:'it', team:'t_it', reportTo:'u10', color:'#EF4444' },
+  { id:'u15', name:'คุณมาลี', position:'Staff', dept:'it', team:'t_it', reportTo:'u14', color:'#FCA5A5' },
+  { id:'u16', name:'คุณดาว', position:'Supervisor', dept:'sales', team:'t_sales', reportTo:'u6', color:'#F59E0B' },
+];
+
+const WEIGHT_MATRIX_INIT = {
+  'MD':          { indy:0,  teamJoint:0,  corporate:80, culture:20 },
+  'Director':    { indy:0,  teamJoint:30, corporate:50, culture:20 },
+  'Senior Manager':{ indy:15, teamJoint:30, corporate:35, culture:20 },
+  'Manager':     { indy:50, teamJoint:25, corporate:10, culture:15 },
+  'Asst. Manager':{ indy:55, teamJoint:25, corporate:5, culture:15 },
+  'Supervisor':  { indy:60, teamJoint:20, corporate:5,  culture:15 },
+  'Senior Officer':{ indy:65, teamJoint:20, corporate:5, culture:10 },
+  'Officer':     { indy:75, teamJoint:15, corporate:0,  culture:10 },
+  'Junior':      { indy:75, teamJoint:15, corporate:0,  culture:10 },
+  'Staff':       { indy:75, teamJoint:15, corporate:0,  culture:10 },
+};
+
+const KPI_TYPES = ['Joint KPIs','Team KPIs','Indy KPIs'];
+const PERIODS = ['1H/Y26','Y26'];
+
+const COMPANY_KPIS_INIT = [
+  { id:'ck1', type:'Corporate', kpiName:'Revenue Growth', baseline:'฿500M', target:'฿600M (20% YoY)', definition:'Total consolidated revenue', measurement:'Monthly financial report', status:'approved' },
+  { id:'ck2', type:'Corporate', kpiName:'Net Profit Margin', baseline:'8%', target:'12%', definition:'Net profit / total revenue', measurement:'Quarterly P&L statement', status:'approved' },
+  { id:'ck3', type:'Corporate', kpiName:'Inventory Turnover', baseline:'4.5x', target:'6.0x', definition:'COGS / Average Inventory', measurement:'Monthly inventory report', status:'approved' },
+  { id:'ck4', type:'Corporate', kpiName:'Cash Flow from Operations', baseline:'฿50M', target:'฿80M', definition:'Operating cash flow', measurement:'Monthly cash flow statement', status:'approved' },
+  { id:'ck5', type:'Corporate', kpiName:'Brand Sentiment Score', baseline:'72/100', target:'82/100', definition:'Composite score from NPS + social + surveys', measurement:'Quarterly brand tracker', status:'pending' },
+  { id:'ck6', type:'Corporate', kpiName:'Customer Loyalty Index', baseline:'65%', target:'75%', definition:'Repeat purchase rate + referral rate', measurement:'CRM analytics quarterly', status:'approved' },
+  { id:'ck7', type:'Corporate', kpiName:'Employee Engagement', baseline:'3.8/5', target:'4.2/5', definition:'Annual employee engagement survey', measurement:'Annual survey + pulse checks', status:'approved' },
+  { id:'ck8', type:'Corporate', kpiName:'Digital Transformation Index', baseline:'40%', target:'65%', definition:'% of key processes digitized', measurement:'Quarterly IT assessment', status:'draft' },
+];
+
+const TEAM_KPIS_INIT = [
+  { id:'tk1', team:'t_sales', subTeam:'', type:'Joint KPIs', kpiName:'Revenue Achievement', baseline:'฿200M', target:'฿250M', definition:'Total sales revenue', measurement:'Monthly sales report', status:'approved', weight:30 },
+  { id:'tk2', team:'t_sales', subTeam:'Key Account', type:'Team KPIs', kpiName:'Key Account Growth', baseline:'15%', target:'25%', definition:'YoY growth from key accounts', measurement:'CRM dashboard', status:'approved', weight:20 },
+  { id:'tk3', team:'t_sales', subTeam:'Retail Sales', type:'Team KPIs', kpiName:'New Customer Acquisition', baseline:'50/quarter', target:'80/quarter', definition:'New B2B customers onboarded', measurement:'CRM new accounts', status:'pending', weight:15 },
+  { id:'tk4', team:'t_sales', subTeam:'Online Sales', type:'Team KPIs', kpiName:'E-Commerce Revenue', baseline:'฿30M', target:'฿50M', definition:'Online channel revenue', measurement:'E-commerce analytics', status:'approved', weight:15 },
+  { id:'tk5', team:'t_sales', subTeam:'', type:'Joint KPIs', kpiName:'Customer Satisfaction (CSAT)', baseline:'4.0/5', target:'4.5/5', definition:'Average CSAT', measurement:'Survey platform monthly', status:'approved', weight:10 },
+  { id:'tk6', team:'t_brand', subTeam:'Digital Marketing', type:'Team KPIs', kpiName:'Social Media Engagement Rate', baseline:'3.5%', target:'5.5%', definition:'Likes+Comments+Shares / Impressions', measurement:'Social analytics monthly', status:'approved', weight:20 },
+  { id:'tk7', team:'t_brand', subTeam:'Digital Marketing', type:'Team KPIs', kpiName:'Website Traffic Growth', baseline:'500K/mo', target:'750K/mo', definition:'Unique monthly visitors', measurement:'Google Analytics', status:'approved', weight:15 },
+  { id:'tk8', team:'t_brand', subTeam:'Brand Communication', type:'Team KPIs', kpiName:'Brand Awareness Score', baseline:'55%', target:'70%', definition:'Aided brand awareness', measurement:'Quarterly survey', status:'pending', weight:20 },
+  { id:'tk9', team:'t_brand', subTeam:'', type:'Joint KPIs', kpiName:'Campaign ROI', baseline:'3.5x', target:'5.0x', definition:'Revenue / marketing spend', measurement:'Attribution model quarterly', status:'approved', weight:25 },
+  { id:'tk10', team:'t_hr', subTeam:'Recruitment', type:'Team KPIs', kpiName:'Time to Fill', baseline:'45 days', target:'30 days', definition:'Days from req to offer', measurement:'ATS report', status:'approved', weight:20 },
+  { id:'tk11', team:'t_hr', subTeam:'People Development', type:'Team KPIs', kpiName:'Training Hours per Employee', baseline:'24h/yr', target:'40h/yr', definition:'Total training / headcount', measurement:'LMS report', status:'approved', weight:15 },
+  { id:'tk12', team:'t_hr', subTeam:'', type:'Joint KPIs', kpiName:'Employee Engagement Score', baseline:'3.8/5', target:'4.2/5', definition:'Engagement survey', measurement:'Survey platform', status:'approved', weight:25 },
+  { id:'tk13', team:'t_it', subTeam:'Infrastructure', type:'Team KPIs', kpiName:'System Uptime', baseline:'99.2%', target:'99.9%', definition:'Core system availability', measurement:'Monitoring dashboard', status:'approved', weight:25 },
+  { id:'tk14', team:'t_it', subTeam:'Application Development', type:'Team KPIs', kpiName:'Sprint Velocity', baseline:'45 pts', target:'60 pts', definition:'Story points/sprint', measurement:'Jira', status:'pending', weight:15 },
+  { id:'tk15', team:'t_strategy', subTeam:'Strategy Analysis', type:'Team KPIs', kpiName:'Strategic Initiatives On-Track', baseline:'60%', target:'85%', definition:'% projects on schedule', measurement:'PMO dashboard', status:'approved', weight:30 },
+];
+
+const SCORECARDS_INIT = [
+  { userId:'u8', period:'1H/Y26', items:[
+    { category:'Indy KPIs', kpiName:'Monthly Sales Target Achievement', weight:25, score1H:null, scoreY:null },
+    { category:'Indy KPIs', kpiName:'New Customer Acquisition (3/mo)', weight:20, score1H:null, scoreY:null },
+    { category:'Indy KPIs', kpiName:'Sales Visit Frequency (20/wk)', weight:15, score1H:null, scoreY:null },
+    { category:'Indy KPIs', kpiName:'Quote-to-Close Ratio (25%)', weight:15, score1H:null, scoreY:null },
+    { category:'Team/Joint KPIs', kpiName:'Revenue Achievement ฿250M', weight:10, score1H:null, scoreY:null },
+    { category:'Team/Joint KPIs', kpiName:'Customer Satisfaction 4.5/5', weight:5, score1H:null, scoreY:null },
+    { category:'Culture', kpiName:'Core Values Assessment', weight:5, score1H:null, scoreY:null },
+    { category:'Culture', kpiName:'Collaboration & Teamwork', weight:5, score1H:null, scoreY:null },
+  ]},
+  { userId:'u12', period:'1H/Y26', items:[
+    { category:'Indy KPIs', kpiName:'Content Production (35 pcs/mo)', weight:25, score1H:null, scoreY:null },
+    { category:'Indy KPIs', kpiName:'Social Post Scheduling Accuracy', weight:20, score1H:null, scoreY:null },
+    { category:'Indy KPIs', kpiName:'Design Quality Score (4/5)', weight:15, score1H:null, scoreY:null },
+    { category:'Indy KPIs', kpiName:'Campaign Setup & Tracking', weight:15, score1H:null, scoreY:null },
+    { category:'Team/Joint KPIs', kpiName:'Engagement Rate 5.5%', weight:10, score1H:null, scoreY:null },
+    { category:'Team/Joint KPIs', kpiName:'Campaign ROI 5.0x', weight:5, score1H:null, scoreY:null },
+    { category:'Culture', kpiName:'Core Values Assessment', weight:5, score1H:null, scoreY:null },
+    { category:'Culture', kpiName:'Innovation & Initiative', weight:5, score1H:null, scoreY:null },
+  ]},
+  { userId:'u7', period:'1H/Y26', items:[
+    { category:'Indy KPIs', kpiName:'Team Revenue Target ฿80M', weight:20, score1H:null, scoreY:null },
+    { category:'Indy KPIs', kpiName:'Pipeline Management Accuracy', weight:15, score1H:null, scoreY:null },
+    { category:'Indy KPIs', kpiName:'Coaching Sessions (4/mo)', weight:15, score1H:null, scoreY:null },
+    { category:'Team/Joint KPIs', kpiName:'Revenue Achievement ฿250M', weight:15, score1H:null, scoreY:null },
+    { category:'Team/Joint KPIs', kpiName:'Customer Satisfaction 4.5/5', weight:10, score1H:null, scoreY:null },
+    { category:'Corporate Performance', kpiName:'Revenue Growth ฿600M', weight:5, score1H:null, scoreY:null },
+    { category:'Corporate Performance', kpiName:'Net Profit Margin 12%', weight:5, score1H:null, scoreY:null },
+    { category:'Culture', kpiName:'Leadership & People Dev', weight:10, score1H:null, scoreY:null },
+    { category:'Culture', kpiName:'Core Values Assessment', weight:5, score1H:null, scoreY:null },
+  ]},
+  { userId:'u13', period:'1H/Y26', items:[
+    { category:'Indy KPIs', kpiName:'Data Entry Accuracy (99%)', weight:25, score1H:null, scoreY:null },
+    { category:'Indy KPIs', kpiName:'Order Processing Speed', weight:25, score1H:null, scoreY:null },
+    { category:'Indy KPIs', kpiName:'Customer Inquiry Response', weight:25, score1H:null, scoreY:null },
+    { category:'Team/Joint KPIs', kpiName:'Revenue Achievement ฿250M', weight:10, score1H:null, scoreY:null },
+    { category:'Team/Joint KPIs', kpiName:'CSAT 4.5/5', weight:5, score1H:null, scoreY:null },
+    { category:'Culture', kpiName:'Core Values Assessment', weight:5, score1H:null, scoreY:null },
+    { category:'Culture', kpiName:'Collaboration', weight:5, score1H:null, scoreY:null },
+  ]},
+];
+
+// ── HELPERS ──
+let _nid = 200;
+const nid = () => 'id_'+(++_nid);
+const getDept = (id) => DEPARTMENTS.find(d=>d.id===id);
+const getTeam = (id, teams) => teams.find(t=>t.id===id);
+
+const statusLabel = {draft:'แบบร่าง',pending:'รอ Approve',approved:'อนุมัติแล้ว',rejected:'ถูกปฏิเสธ',acknowledged:'รับทราบ','edit-pending':'รอ Approve (แก้ไข)'};
+const statusClass = {draft:'badge-draft',pending:'badge-pending',approved:'badge-approved',rejected:'badge-rejected',acknowledged:'badge-acknowledged','edit-pending':'badge-edit-pending'};
+const typeClass = {'Joint KPIs':'type-joint','Team KPIs':'type-team','Indy KPIs':'type-indy','Corporate':'type-corporate','Culture':'type-culture','Corporate Performance':'type-corporate','Team/Joint KPIs':'type-joint'};
+
+// Get subordinates (recursive)
+function getSubordinates(userId, employees) {
+  const subs = employees.filter(e=>e.reportTo===userId);
+  let all = [...subs];
+  subs.forEach(s => { all = all.concat(getSubordinates(s.id, employees)); });
+  return all;
+}
+
+// Visibility check: can currentUser see targetUser's KPIs?
+function canViewKpi(currentUser, targetUserId, employees) {
+  if(!currentUser) return false;
+  const tier = VISIBILITY_TIER[currentUser.position] || 4;
+  if(tier === 1) return true; // MD/Director/HR → see all
+  if(currentUser.id === targetUserId) return true; // always see own
+  const target = employees.find(e=>e.id===targetUserId);
+  if(!target) return false;
+  if(tier === 2) {
+    // Senior Manager: see peers in same team + own subordinates
+    if(target.team === currentUser.team) return true;
+    return false;
+  }
+  if(tier === 3) {
+    // Manager/AM/Sr.Officer: own + subordinates in own team
+    const subs = getSubordinates(currentUser.id, employees);
+    return subs.some(s=>s.id===targetUserId);
+  }
+  return false; // tier 4 → only self
+}
+
+// Can view team KPIs?
+function canViewTeam(currentUser, teamId, employees) {
+  const tier = VISIBILITY_TIER[currentUser.position] || 4;
+  if(tier === 1) return true;
+  return currentUser.team === teamId;
+}
+
+// Can edit KPIs?
+function canEditKpi(user) {
+  return EDIT_ROLES.includes(user.position);
+}
+
+// ══════════════════════════════════════════════════
+// APP
+// ══════════════════════════════════════════════════
+function App() {
+  const [page, setPage] = useState('dashboard');
+  const [employees, setEmployees] = useState(EMPLOYEES_INIT);
+  const [currentUser, setCurrentUser] = useState(EMPLOYEES_INIT[0]);
+  const [companyKpis, setCompanyKpis] = useState(COMPANY_KPIS_INIT);
+  const [teamKpis, setTeamKpis] = useState(TEAM_KPIS_INIT);
+  const [teams, setTeams] = useState(TEAMS_INIT);
+  const [scorecards, setScorecards] = useState(SCORECARDS_INIT);
+  const [weightMatrix, setWeightMatrix] = useState(WEIGHT_MATRIX_INIT);
+  const [notifications, setNotifications] = useState([]);
+  const [selectedTeam, setSelectedTeam] = useState(null);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [createLevel, setCreateLevel] = useState('team');
+  const [editQueue, setEditQueue] = useState([]); // edits awaiting MD approval
+
+  const notify = (msg, type='success') => {
+    const id = Date.now();
+    setNotifications(n=>[...n,{id,msg,type}]);
+    setTimeout(()=>setNotifications(n=>n.filter(x=>x.id!==id)),3500);
+  };
+
+  const tier = VISIBILITY_TIER[currentUser.position] || 4;
+  const isEditable = canEditKpi(currentUser);
+  const isMD = currentUser.position === 'MD';
+
+  const pendingApprovals = useMemo(()=>{
+    const ck = companyKpis.filter(k=>k.status==='pending'||k.status==='edit-pending');
+    const tk = teamKpis.filter(k=>k.status==='pending'||k.status==='edit-pending');
+    return ck.length+tk.length+editQueue.length;
+  },[companyKpis,teamKpis,editQueue]);
+
+  const visibleTeams = useMemo(()=>{
+    return TEAMS_INIT.filter(t=>t.id!=='t_company').filter(t=>canViewTeam(currentUser,t.id,employees));
+  },[currentUser,employees]);
+
+  const pages = {
+    dashboard: <DashboardPage companyKpis={companyKpis} teamKpis={teamKpis} scorecards={scorecards} currentUser={currentUser} setPage={setPage} setSelectedTeam={setSelectedTeam} employees={employees} visibleTeams={visibleTeams} tier={tier} />,
+    company: <CompanyKpiPage kpis={companyKpis} setKpis={setCompanyKpis} currentUser={currentUser} notify={notify} isEditable={isEditable} isMD={isMD} editQueue={editQueue} setEditQueue={setEditQueue} onCreateNew={()=>{setCreateLevel('company');setShowCreateModal(true)}} />,
+    teams: <TeamsOverviewPage teamKpis={teamKpis} selectedTeam={selectedTeam} setSelectedTeam={setSelectedTeam} setPage={setPage} currentUser={currentUser} visibleTeams={visibleTeams} />,
+    teamDetail: <TeamDetailPage teamKpis={teamKpis} setTeamKpis={setTeamKpis} teams={teams} team={selectedTeam} setSelectedTeam={setSelectedTeam} currentUser={currentUser} notify={notify} setPage={setPage} isEditable={isEditable} isMD={isMD} editQueue={editQueue} setEditQueue={setEditQueue} employees={employees} onCreateNew={()=>{setCreateLevel('team');setShowCreateModal(true)}} />,
+    scorecard: <ScoreCardPage scorecards={scorecards} setScorecards={setScorecards} currentUser={currentUser} notify={notify} employees={employees} weightMatrix={weightMatrix} />,
+    weights: <WeightMatrixPage weightMatrix={weightMatrix} setWeightMatrix={setWeightMatrix} isMD={isMD} isEditable={isEditable} notify={notify} editQueue={editQueue} setEditQueue={setEditQueue} currentUser={currentUser} />,
+    employees: <EmployeesPage employees={employees} setEmployees={setEmployees} teams={teams} currentUser={currentUser} notify={notify} isMD={isMD} tier={tier} />,
+    approvals: <ApprovalsPage companyKpis={companyKpis} setCompanyKpis={setCompanyKpis} teamKpis={teamKpis} setTeamKpis={setTeamKpis} editQueue={editQueue} setEditQueue={setEditQueue} currentUser={currentUser} notify={notify} weightMatrix={weightMatrix} setWeightMatrix={setWeightMatrix} isMD={isMD} />,
+    flow: <FlowPage />,
+  };
+
+  const pageTitles = {
+    dashboard:['Dashboard','ภาพรวมระบบ KPI ทุกระดับ'],
+    company:['Company KPIs','ระดับ: บริษัท | ฝ่ายหลัก: Corporate'],
+    teams:['Team KPIs Overview','ภาพรวม KPI ทุกทีม'],
+    teamDetail:[selectedTeam?getTeam(selectedTeam,teams)?.name+' KPIs':'Team KPIs','ระดับ: ทีม'],
+    scorecard:['KPI Score Card','บัตรให้คะแนนรายบุคคล 0-5'],
+    weights:['Weight Matrix','น้ำหนักคะแนนตามตำแหน่ง'],
+    employees:['Employee Management','จัดการข้อมูลพนักงาน / สิทธิ์การเข้าถึง'],
+    approvals:['Approvals','รายการรออนุมัติ (ทุกการแก้ไขต้อง MD Approve)'],
+    flow:['Approval Flow','ขั้นตอนการ Approve KPI'],
+  };
+
+  return (
+    <div className="app">
+      <div className="notif-bar">
+        {notifications.map(n=>(<div key={n.id} className={`notif notif-${n.type}`}><i className={`fas fa-${n.type==='success'?'check-circle':n.type==='warning'?'exclamation-triangle':'info-circle'}`}></i> {n.msg}</div>))}
+      </div>
+
+      <div className="sidebar">
+        <div className="sidebar-header">
+          <div className="sidebar-logo">K</div>
+          <div><h2>KPI System</h2><p>Performance Management 2026</p></div>
+        </div>
+        <div className="sidebar-nav">
+          <div className="nav-section">Overview</div>
+          <div className={`nav-item ${page==='dashboard'?'active':''}`} onClick={()=>setPage('dashboard')}><i className="fas fa-th-large"></i> Dashboard</div>
+
+          <div className="nav-section">KPI Levels</div>
+          <div className={`nav-item ${page==='company'?'active':''}`} onClick={()=>setPage('company')}><i className="fas fa-building"></i> Company KPIs</div>
+          <div className={`nav-item ${page==='teams'||page==='teamDetail'?'active':''}`} onClick={()=>{setSelectedTeam(null);setPage('teams')}}><i className="fas fa-users"></i> Team KPIs</div>
+          <div className={`nav-item ${page==='scorecard'?'active':''}`} onClick={()=>setPage('scorecard')}><i className="fas fa-user-check"></i> Score Card</div>
+
+          <div className="nav-section">Management</div>
+          <div className={`nav-item ${page==='employees'?'active':''}`} onClick={()=>setPage('employees')}><i className="fas fa-id-card-alt"></i> Employees / Roles</div>
+          <div className={`nav-item ${page==='weights'?'active':''}`} onClick={()=>setPage('weights')}><i className="fas fa-balance-scale"></i> Weight Matrix</div>
+          <div className={`nav-item ${page==='approvals'?'active':''}`} onClick={()=>setPage('approvals')}>
+            <i className="fas fa-clipboard-check"></i> Approvals
+            {pendingApprovals>0 && <span className="nav-badge">{pendingApprovals}</span>}
+          </div>
+          <div className={`nav-item ${page==='flow'?'active':''}`} onClick={()=>setPage('flow')}><i className="fas fa-project-diagram"></i> Approval Flow</div>
+        </div>
+
+        <div className="sidebar-user" onClick={()=>setPage('employees')}>
+          <div className="user-avatar" style={{background:currentUser.color}}>{currentUser.name[3]}</div>
+          <div className="user-info">
+            <div className="user-name">{currentUser.name}</div>
+            <div className="user-role">{currentUser.position} — {getDept(currentUser.dept)?.name}</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="main">
+        <div className="topbar">
+          <div>
+            <h1>{pageTitles[page]?.[0]||'KPI'}</h1>
+            <div className="topbar-sub">{pageTitles[page]?.[1]||''}</div>
+          </div>
+          <div className="topbar-actions">
+            <div style={{display:'flex',alignItems:'center',gap:8}}>
+              <span style={{fontSize:11,color:'var(--muted)',fontWeight:600}}>สลับ User:</span>
+              <div className="role-switcher">
+                {employees.slice(0,8).map(u=>(
+                  <button key={u.id} className={`role-btn ${currentUser.id===u.id?'active':''}`} onClick={()=>setCurrentUser(u)} title={u.name+' ('+u.position+')'}>
+                    {u.name.substring(3,6)}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div style={{padding:'4px 10px',borderRadius:6,fontSize:11,fontWeight:700,background:tier===1?'#DCFCE7':tier===2?'#DBEAFE':tier===3?'#FEF3C7':'#F1F5F9',color:tier===1?'#166534':tier===2?'#1E40AF':tier===3?'#92400E':'#475569'}}>
+              Tier {tier} {tier===1?'(Full Access)':tier===2?'(Team View)':tier===3?'(Subordinates)':'(Self Only)'}
+            </div>
+          </div>
+        </div>
+        <div className="content">{pages[page]}</div>
+      </div>
+
+      {showCreateModal && <CreateKpiModal level={createLevel} teamKpis={teamKpis} setTeamKpis={setTeamKpis} companyKpis={companyKpis} setCompanyKpis={setCompanyKpis} selectedTeam={selectedTeam} teams={teams} onClose={()=>setShowCreateModal(false)} notify={notify} currentUser={currentUser} isMD={isMD} editQueue={editQueue} setEditQueue={setEditQueue} />}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════════
+function DashboardPage({ companyKpis, teamKpis, scorecards, currentUser, setPage, setSelectedTeam, employees, visibleTeams, tier }) {
+  const totalKpis = companyKpis.length + teamKpis.length;
+  const approved = companyKpis.filter(k=>k.status==='approved').length + teamKpis.filter(k=>k.status==='approved').length;
+  const pending = companyKpis.filter(k=>k.status==='pending'||k.status==='edit-pending').length + teamKpis.filter(k=>k.status==='pending'||k.status==='edit-pending').length;
+
+  const stats = [
+    { label:'Total KPIs', value:totalKpis, icon:'fa-bullseye', color:'#3B82F6', bg:'#DBEAFE' },
+    { label:'Approved', value:approved, icon:'fa-check-circle', color:'#16A34A', bg:'#DCFCE7' },
+    { label:'Pending', value:pending, icon:'fa-clock', color:'#EA580C', bg:'#FFF7ED' },
+    { label:'Employees', value:employees.length, icon:'fa-users', color:'#7C3AED', bg:'#EDE9FE' },
+  ];
+
+  const teamSummary = visibleTeams.map(t=>{
+    const kpis = teamKpis.filter(k=>k.team===t.id);
+    const dept = getDept(t.dept);
+    return { ...t, kpiCount:kpis.length, approved:kpis.filter(k=>k.status==='approved').length, pending:kpis.filter(k=>k.status==='pending').length, color:dept?.color };
+  });
+
+  return (
+    <div>
+      {tier > 1 && (
+        <div style={{padding:'10px 16px',background:'#FEF3C7',borderRadius:8,marginBottom:16,fontSize:13,color:'#92400E',display:'flex',alignItems:'center',gap:8}}>
+          <i className="fas fa-eye"></i>
+          <span><strong>สิทธิ์การมองเห็น:</strong> {tier===2?'คุณเห็น KPI ของทีมตัวเอง + เพื่อนระดับเดียวกัน':tier===3?'คุณเห็น KPI ของตัวเอง + น้องในสังกัด':'คุณเห็นเฉพาะ KPI ของตัวเอง'}</span>
+        </div>
+      )}
+
+      <div className="stats-row">
+        {stats.map((s,i)=>(<div key={i} className="stat-card"><div className="stat-icon" style={{background:s.bg,color:s.color}}><i className={`fas ${s.icon}`}></i></div><div><div className="stat-value">{s.value}</div><div className="stat-label">{s.label}</div></div></div>))}
+      </div>
+
+      <div className="card" style={{marginBottom:20}}>
+        <div className="card-header"><h3 style={{fontSize:15,fontWeight:800}}>KPI Hierarchy</h3></div>
+        <div className="card-body">
+          <div style={{display:'flex',gap:16,flexWrap:'wrap'}}>
+            <div onClick={()=>setPage('company')} style={{flex:'1 1 200px',padding:20,background:'linear-gradient(135deg,#7C3AED,#6D28D9)',borderRadius:12,color:'#fff',cursor:'pointer'}}>
+              <div style={{fontSize:11,opacity:.7,fontWeight:700,textTransform:'uppercase',letterSpacing:1}}>Level 1</div>
+              <div style={{fontSize:22,fontWeight:800,marginTop:4}}>Company KPIs</div>
+              <div style={{fontSize:13,opacity:.8,marginTop:4}}>{companyKpis.length} ตัวชี้วัด</div>
+            </div>
+            <div onClick={()=>setPage('teams')} style={{flex:'1 1 200px',padding:20,background:'linear-gradient(135deg,#0D9488,#0F766E)',borderRadius:12,color:'#fff',cursor:'pointer'}}>
+              <div style={{fontSize:11,opacity:.7,fontWeight:700,textTransform:'uppercase',letterSpacing:1}}>Level 2</div>
+              <div style={{fontSize:22,fontWeight:800,marginTop:4}}>Team KPIs</div>
+              <div style={{fontSize:13,opacity:.8,marginTop:4}}>{teamKpis.length} ตัวชี้วัด | {visibleTeams.length} ทีม</div>
+            </div>
+            <div onClick={()=>setPage('scorecard')} style={{flex:'1 1 200px',padding:20,background:'linear-gradient(135deg,#D97706,#B45309)',borderRadius:12,color:'#fff',cursor:'pointer'}}>
+              <div style={{fontSize:11,opacity:.7,fontWeight:700,textTransform:'uppercase',letterSpacing:1}}>Level 3</div>
+              <div style={{fontSize:22,fontWeight:800,marginTop:4}}>Score Card</div>
+              <div style={{fontSize:13,opacity:.8,marginTop:4}}>{scorecards.length} บัตรคะแนน</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3 style={{fontSize:15,fontWeight:800,marginBottom:12}}>Teams {tier>1 && <span style={{fontSize:12,color:'var(--muted)',fontWeight:500}}>(เฉพาะที่คุณมีสิทธิ์เห็น)</span>}</h3>
+      <div className="team-grid">
+        {teamSummary.map(t=>(
+          <div key={t.id} className="team-card" onClick={()=>{setSelectedTeam(t.id);setPage('teamDetail')}}>
+            <div className="team-card-accent" style={{background:t.color}}></div>
+            <h3>{t.name}</h3>
+            <div className="dept">{getDept(t.dept)?.name}</div>
+            <div className="kpi-count">
+              <span>KPIs: <strong>{t.kpiCount}</strong></span>
+              <span style={{color:'var(--green)'}}>✓ {t.approved}</span>
+              {t.pending>0 && <span style={{color:'var(--orange)'}}>⏃ {t.pending}</span>}
+            </div>
+          </div>
+        ))}
+        {teamSummary.length===0 && <div style={{gridColumn:'1/-1',textAlign:'center',padding:40,color:'var(--muted)'}}>ไม่มีทีมที่คุณมีสิทธิ์เห็น</div>}
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════
+// COMPANY KPI
+// ══════════════════════════════════════════════════
+function CompanyKpiPage({ kpis, setKpis, currentUser, notify, isEditable, isMD, editQueue, setEditQueue, onCreateNew }) {
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [editModal, setEditModal] = useState(null);
+
+  const filtered = kpis.filter(k=>{
+    if(statusFilter!=='all' && k.status!==statusFilter) return false;
+    if(search && !k.kpiName.toLowerCase().includes(search.toLowerCase())) return false;
+    return true;
+  });
+
+  const handleApprove = (kpi) => { setKpis(prev=>prev.map(k=>k.id===kpi.id?{...k,status:'approved'}:k)); notify(`"${kpi.kpiName}" อนุมัติแล้ว`); };
+
+  const handleEdit = (kpi, newData) => {
+    if(isMD) {
+      setKpis(prev=>prev.map(k=>k.id===kpi.id?{...k,...newData,status:'approved'}:k));
+      notify(`"${newData.kpiName||kpi.kpiName}" แก้ไขและอนุมัติแล้ว`);
+    } else {
+      setEditQueue(prev=>[...prev,{ id:nid(), type:'company-kpi', targetId:kpi.id, oldData:{...kpi}, newData, requestedBy:currentUser.id, requestedAt:new Date().toISOString().slice(0,10) }]);
+      setKpis(prev=>prev.map(k=>k.id===kpi.id?{...k,status:'edit-pending'}:k));
+      notify(`ส่งคำขอแก้ไข "${kpi.kpiName}" ให้ MD Approve`,'warning');
+    }
+    setEditModal(null);
+  };
+
+  return (
+    <div>
+      <div className="breadcrumb"><span className="breadcrumb-item current"><i className="fas fa-building" style={{marginRight:4}}></i> Company KPIs</span></div>
+      <div className="filter-bar">
+        <input className="search-box" placeholder="ค้นหา KPI..." value={search} onChange={e=>setSearch(e.target.value)} />
+        <select className="filter-select" value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}>
+          <option value="all">ทุกสถานะ</option><option value="approved">อนุมัติแล้ว</option><option value="pending">รอ Approve</option><option value="edit-pending">รอ Approve (แก้ไข)</option><option value="draft">แบบร่าง</option>
+        </select>
+        {isEditable && <button className="btn btn-primary" onClick={onCreateNew}><i className="fas fa-plus"></i> เพิ่ม KPI</button>}
+        {!isEditable && <span className="locked-indicator"><i className="fas fa-lock"></i> View Only</span>}
+      </div>
+      <div className="card">
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>ระดับ</th><th>ประเภท</th><th>KPI (ตัวชี้วัด)</th><th>Baseline</th><th>Target</th><th>วิธีการวัด</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              {filtered.map(k=>(
+                <tr key={k.id}>
+                  <td><span className="badge badge-company">บริษัท</span></td>
+                  <td><span className={`kpi-type ${typeClass[k.type]||'type-corporate'}`}>{k.type}</span></td>
+                  <td style={{fontWeight:600}}>{k.kpiName}</td>
+                  <td>{k.baseline}</td>
+                  <td style={{fontWeight:700,color:'var(--blue-d)'}}>{k.target}</td>
+                  <td style={{fontSize:12,color:'var(--muted)',maxWidth:200}}>{k.measurement}</td>
+                  <td><span className={`badge ${statusClass[k.status]}`}>{statusLabel[k.status]}</span></td>
+                  <td style={{whiteSpace:'nowrap'}}>
+                    {isEditable && k.status!=='edit-pending' && <button className="btn btn-outline btn-xs" onClick={()=>setEditModal(k)}><i className="fas fa-edit"></i></button>}
+                    {' '}
+                    {(k.status==='pending'||k.status==='edit-pending') && isMD && <button className="btn btn-success btn-xs" onClick={()=>handleApprove(k)}><i className="fas fa-check"></i></button>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {editModal && <EditKpiModal kpi={editModal} onSave={(d)=>handleEdit(editModal,d)} onClose={()=>setEditModal(null)} level="company" />}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════
+// TEAMS OVERVIEW
+// ══════════════════════════════════════════════════
+function TeamsOverviewPage({ teamKpis, selectedTeam, setSelectedTeam, setPage, currentUser, visibleTeams }) {
+  const [deptFilter, setDeptFilter] = useState('all');
+  const [search, setSearch] = useState('');
+  const teamSummary = visibleTeams.map(t=>{
+    const kpis = teamKpis.filter(k=>k.team===t.id);
+    const dept = getDept(t.dept);
+    return { ...t, kpiCount:kpis.length, approved:kpis.filter(k=>k.status==='approved').length, pending:kpis.filter(k=>k.status==='pending').length, jointCount:kpis.filter(k=>k.type==='Joint KPIs').length, teamCount:kpis.filter(k=>k.type==='Team KPIs').length, indyCount:kpis.filter(k=>k.type==='Indy KPIs').length, deptName:dept?.name, color:dept?.color };
+  }).filter(t=>{
+    if(deptFilter!=='all' && t.dept!==deptFilter) return false;
+    if(search && !t.name.toLowerCase().includes(search.toLowerCase())) return false;
+    return true;
+  });
+
+  return (
+    <div>
+      <div className="breadcrumb"><span className="breadcrumb-item current"><i className="fas fa-users" style={{marginRight:4}}></i> Team KPIs Overview</span></div>
+      <div className="filter-bar">
+        <input className="search-box" placeholder="ค้นหาทีม..." value={search} onChange={e=>setSearch(e.target.value)} />
+        <select className="filter-select" value={deptFilter} onChange={e=>setDeptFilter(e.target.value)}>
+          <option value="all">ทุกฝ่ายหลัก</option>
+          {DEPARTMENTS.filter(d=>d.id!=='corp').map(d=>(<option key={d.id} value={d.id}>{d.name}</option>))}
+        </select>
+      </div>
+      <div className="team-grid">
+        {teamSummary.map(t=>(
+          <div key={t.id} className="team-card" onClick={()=>{setSelectedTeam(t.id);setPage('teamDetail')}}>
+            <div className="team-card-accent" style={{background:t.color}}></div>
+            <h3>{t.name}</h3>
+            <div className="dept">{t.deptName}</div>
+            {t.subTeams?.length>0 && <div style={{fontSize:11,color:'var(--muted)',marginTop:4}}>Sub: {t.subTeams.join(', ')}</div>}
+            <div className="kpi-count" style={{flexDirection:'column',gap:6}}>
+              <div style={{display:'flex',gap:12}}><span>Total: <strong>{t.kpiCount}</strong></span><span style={{color:'var(--green)'}}>✓ {t.approved}</span>{t.pending>0&&<span style={{color:'var(--orange)'}}>⏃ {t.pending}</span>}</div>
+              <div style={{display:'flex',gap:6,marginTop:2}}>{t.jointCount>0&&<span className="kpi-type type-joint" style={{fontSize:10}}>Joint: {t.jointCount}</span>}{t.teamCount>0&&<span className="kpi-type type-team" style={{fontSize:10}}>Team: {t.teamCount}</span>}{t.indyCount>0&&<span className="kpi-type type-indy" style={{fontSize:10}}>Indy: {t.indyCount}</span>}</div>
+            </div>
+          </div>
+        ))}
+        {teamSummary.length===0 && <div style={{gridColumn:'1/-1',textAlign:'center',padding:40,color:'var(--muted)'}}>ไม่มีทีมที่คุณมีสิทธิ์เห็น</div>}
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════
+// TEAM DETAIL
+// ══════════════════════════════════════════════════
+function TeamDetailPage({ teamKpis, setTeamKpis, teams, team, setSelectedTeam, currentUser, notify, setPage, isEditable, isMD, editQueue, setEditQueue, employees, onCreateNew }) {
+  const [typeFilter, setTypeFilter] = useState('all');
+  const [subTeamFilter, setSubTeamFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [editModal, setEditModal] = useState(null);
+
+  const teamObj = getTeam(team,teams);
+  if(!teamObj) return <div className="empty-state"><i className="fas fa-exclamation-circle"></i><p>เลือกทีม</p></div>;
+
+  const kpis = teamKpis.filter(k=>k.team===team);
+  const filtered = kpis.filter(k=>{
+    if(typeFilter!=='all'&&k.type!==typeFilter) return false;
+    if(subTeamFilter!=='all'&&k.subTeam!==subTeamFilter) return false;
+    if(statusFilter!=='all'&&k.status!==statusFilter) return false;
+    return true;
+  });
+  const subTeams = [...new Set(kpis.map(k=>k.subTeam).filter(Boolean))];
+
+  const handleApprove = (kpi) => { setTeamKpis(prev=>prev.map(k=>k.id===kpi.id?{...k,status:'approved'}:k)); notify(`"${kpi.kpiName}" อนุมัติแล้ว`); };
+
+  const handleEdit = (kpi, newData) => {
+    if(isMD) {
+      setTeamKpis(prev=>prev.map(k=>k.id===kpi.id?{...k,...newData,status:'approved'}:k));
+      notify(`แก้ไขและอนุมัติแล้ว`);
+    } else {
+      setEditQueue(prev=>[...prev,{ id:nid(), type:'team-kpi', targetId:kpi.id, oldData:{...kpi}, newData, requestedBy:currentUser.id, requestedAt:new Date().toISOString().slice(0,10) }]);
+      setTeamKpis(prev=>prev.map(k=>k.id===kpi.id?{...k,status:'edit-pending'}:k));
+      notify(`ส่งคำขอแก้ไขให้ MD Approve`,'warning');
+    }
+    setEditModal(null);
+  };
+
+  return (
+    <div>
+      <div className="breadcrumb">
+        <span className="breadcrumb-item" onClick={()=>setPage('teams')}><i className="fas fa-users" style={{marginRight:4}}></i> Team KPIs</span>
+        <span className="breadcrumb-sep"><i className="fas fa-chevron-right"></i></span>
+        <span className="breadcrumb-item current">{teamObj.name}</span>
+      </div>
+      <div className="filter-bar">
+        <select className="filter-select" value={typeFilter} onChange={e=>setTypeFilter(e.target.value)}><option value="all">ทุกประเภท</option><option value="Joint KPIs">Joint KPIs</option><option value="Team KPIs">Team KPIs</option><option value="Indy KPIs">Indy KPIs</option></select>
+        {subTeams.length>0 && <select className="filter-select" value={subTeamFilter} onChange={e=>setSubTeamFilter(e.target.value)}><option value="all">ทุก Sub-Team</option>{subTeams.map(s=><option key={s} value={s}>{s}</option>)}</select>}
+        <select className="filter-select" value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="all">ทุกสถานะ</option><option value="approved">อนุมัติแล้ว</option><option value="pending">รอ Approve</option><option value="edit-pending">รอ Approve (แก้ไข)</option></select>
+        {isEditable && <button className="btn btn-primary" onClick={onCreateNew}><i className="fas fa-plus"></i> เพิ่ม KPI</button>}
+        {!isEditable && <span className="locked-indicator"><i className="fas fa-lock"></i> View Only</span>}
+      </div>
+      <div className="card">
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>ระดับ</th><th>Sub-Team</th><th>ประเภท</th><th>KPI (ตัวชี้วัด)</th><th>Baseline</th><th>Target</th><th>Weight</th><th>วิธีการวัด</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              {filtered.map(k=>(
+                <tr key={k.id}>
+                  <td><span className="badge badge-team">ทีม</span></td>
+                  <td style={{fontSize:12,color:k.subTeam?'var(--text)':'var(--muted)'}}>{k.subTeam||'—'}</td>
+                  <td><span className={`kpi-type ${typeClass[k.type]||''}`}>{k.type}</span></td>
+                  <td style={{fontWeight:600}}>{k.kpiName}</td>
+                  <td>{k.baseline}</td>
+                  <td style={{fontWeight:700,color:'var(--blue-d)'}}>{k.target}</td>
+                  <td className="weight-cell">{k.weight}%</td>
+                  <td style={{fontSize:12,color:'var(--muted)',maxWidth:180}}>{k.measurement}</td>
+                  <td><span className={`badge ${statusClass[k.status]}`}>{statusLabel[k.status]}</span></td>
+                  <td style={{whiteSpace:'nowrap'}}>
+                    {isEditable && k.status!=='edit-pending' && <button className="btn btn-outline btn-xs" onClick={()=>setEditModal(k)}><i className="fas fa-edit"></i></button>}
+                    {' '}
+                    {(k.status==='pending'||k.status==='edit-pending') && isMD && <button className="btn btn-success btn-xs" onClick={()=>handleApprove(k)}><i className="fas fa-check"></i></button>}
+                  </td>
+                </tr>
+              ))}
+              {filtered.length===0 && <tr><td colSpan="10" style={{textAlign:'center',padding:40,color:'var(--muted)'}}>ไม่พบ KPI</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {editModal && <EditKpiModal kpi={editModal} onSave={(d)=>handleEdit(editModal,d)} onClose={()=>setEditModal(null)} level="team" teams={teams} />}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════
+// EDIT KPI MODAL (shared)
+// ══════════════════════════════════════════════════
+function EditKpiModal({ kpi, onSave, onClose, level, teams }) {
+  const [form, setForm] = useState({
+    kpiName:kpi.kpiName||'', baseline:kpi.baseline||'', target:kpi.target||'',
+    definition:kpi.definition||'', measurement:kpi.measurement||'',
+    weight:kpi.weight||10, subTeam:kpi.subTeam||'', type:kpi.type||'',
+  });
+  const teamObj = level==='team' && kpi.team ? getTeam(kpi.team, teams||TEAMS_INIT) : null;
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal modal-lg" onClick={e=>e.stopPropagation()}>
+        <div className="modal-header">
+          <h2><i className="fas fa-edit" style={{marginRight:8,color:'var(--amber)'}}></i>แก้ไข KPI</h2>
+          <button className="modal-close" onClick={onClose}>&times;</button>
+        </div>
+        <div className="modal-body">
+          <div style={{padding:'8px 12px',background:'#FEF3C7',borderRadius:8,marginBottom:16,fontSize:12,color:'#92400E'}}>
+            <i className="fas fa-exclamation-triangle" style={{marginRight:6}}></i>
+            การแก้ไข KPI ทุกครั้งจะต้องได้รับการ Approve จาก MD ก่อนมีผล
+          </div>
+          <div className="form-group"><label className="form-label">KPI (ตัวชี้วัด)</label><input className="form-input" value={form.kpiName} onChange={e=>setForm({...form,kpiName:e.target.value})} /></div>
+          <div className="form-row">
+            <div className="form-group"><label className="form-label">Baseline</label><input className="form-input" value={form.baseline} onChange={e=>setForm({...form,baseline:e.target.value})} /></div>
+            <div className="form-group"><label className="form-label">Target</label><input className="form-input" value={form.target} onChange={e=>setForm({...form,target:e.target.value})} /></div>
+          </div>
+          <div className="form-group"><label className="form-label">Definition</label><textarea className="form-textarea" value={form.definition} onChange={e=>setForm({...form,definition:e.target.value})} rows="2" /></div>
+          <div className="form-group"><label className="form-label">วิธีการวัด</label><textarea className="form-textarea" value={form.measurement} onChange={e=>setForm({...form,measurement:e.target.value})} rows="2" /></div>
+          {level==='team' && (
+            <div className="form-row">
+              <div className="form-group"><label className="form-label">ประเภท KPI</label><select className="form-select" value={form.type} onChange={e=>setForm({...form,type:e.target.value})}>{KPI_TYPES.map(t=><option key={t}>{t}</option>)}</select></div>
+              <div className="form-group"><label className="form-label">Weight (%)</label><input className="form-input" type="number" min="1" max="100" value={form.weight} onChange={e=>setForm({...form,weight:parseInt(e.target.value)||0})} /></div>
+            </div>
+          )}
+        </div>
+        <div className="modal-footer">
+          <button className="btn btn-outline" onClick={onClose}>ยกเลิก</button>
+          <button className="btn btn-warning" onClick={()=>onSave(form)} disabled={!form.kpiName||!form.target}><i className="fas fa-paper-plane"></i> บันทึก & ส่ง Approve</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════
+// SCORE CARD
+// ══════════════════════════════════════════════════
+function ScoreCardPage({ scorecards, setScorecards, currentUser, notify, employees, weightMatrix }) {
+  const [period, setPeriod] = useState('1H/Y26');
+  const tier = VISIBILITY_TIER[currentUser.position] || 4;
+
+  // Filter users with scorecards based on visibility
+  const viewableUsers = employees.filter(e => {
+    if(!scorecards.some(s=>s.userId===e.id)) return false;
+    return canViewKpi(currentUser, e.id, employees);
+  });
+
+  const [selectedUser, setSelectedUser] = useState(viewableUsers[0]?.id || '');
+
+  const sc = scorecards.find(s=>s.userId===selectedUser && s.period===period);
+  const user = employees.find(u=>u.id===selectedUser);
+  const weights = user ? weightMatrix[user.position] || weightMatrix['Officer'] : weightMatrix['Officer'];
+
+  const handleScoreChange = (idx, field, val) => {
+    const numVal = val===''?null:Math.min(5,Math.max(0,parseFloat(val)));
+    setScorecards(prev=>prev.map(s=>{
+      if(s.userId!==selectedUser || s.period!==period) return s;
+      const items=[...s.items]; items[idx]={...items[idx],[field]:numVal};
+      return {...s,items};
+    }));
+  };
+
+  const categoryScores = useMemo(()=>{
+    if(!sc) return {};
+    const cats={};
+    sc.items.forEach(item=>{
+      if(!cats[item.category]) cats[item.category]={totalWeight:0,weightedScore:0};
+      cats[item.category].totalWeight+=item.weight;
+      if(item.score1H!==null) cats[item.category].weightedScore+=(item.score1H*item.weight);
+    });
+    return cats;
+  },[sc]);
+
+  const totalWeightedScore = useMemo(()=>{
+    if(!sc) return '-';
+    let total=0, totalW=0;
+    sc.items.forEach(item=>{ if(item.score1H!==null){ total+=(item.score1H*item.weight); totalW+=item.weight; }});
+    return totalW>0?(total/totalW).toFixed(2):'-';
+  },[sc]);
+
+  return (
+    <div>
+      <div className="breadcrumb"><span className="breadcrumb-item current"><i className="fas fa-user-check" style={{marginRight:4}}></i> KPI Score Card 2026</span></div>
+      {viewableUsers.length===0 ? (
+        <div className="empty-state" style={{background:'#fff',borderRadius:12,boxShadow:'var(--shadow)'}}><i className="fas fa-eye-slash"></i><p>ไม่มี Score Card ที่คุณมีสิทธิ์เข้าถึง</p></div>
+      ) : (
+        <div>
+          <div className="filter-bar">
+            <select className="filter-select" value={selectedUser} onChange={e=>setSelectedUser(e.target.value)}>
+              {viewableUsers.map(u=>(<option key={u.id} value={u.id}>{u.name} ({u.position} — {getDept(u.dept)?.name})</option>))}
+            </select>
+            <div className="period-switch">{PERIODS.map(p=>(<button key={p} className={`period-btn ${period===p?'active':''}`} onClick={()=>setPeriod(p)}>{p}</button>))}</div>
+          </div>
+          {user && (
+            <div className="card" style={{marginBottom:20}}>
+              <div className="card-body" style={{display:'flex',alignItems:'center',gap:20,flexWrap:'wrap'}}>
+                <div className="user-avatar" style={{background:user.color,width:52,height:52,fontSize:18,borderRadius:12}}>{user.name[3]}</div>
+                <div style={{flex:1,minWidth:200}}>
+                  <div style={{fontSize:18,fontWeight:800}}>{user.name}</div>
+                  <div style={{fontSize:13,color:'var(--muted)'}}>{user.position} | {getDept(user.dept)?.name} | {getTeam(user.team,TEAMS_INIT)?.name}</div>
+                </div>
+                <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
+                  <span className="kpi-type type-indy">Indy {weights.indy}%</span>
+                  <span className="kpi-type type-joint">Team/Joint {weights.teamJoint}%</span>
+                  <span className="kpi-type type-corporate">Corp {weights.corporate}%</span>
+                  <span className="kpi-type type-culture">Culture {weights.culture}%</span>
+                </div>
+              </div>
+            </div>
+          )}
+          {sc ? (
+            <div className="card">
+              <div className="card-header">
+                <h3 style={{fontSize:15,fontWeight:800}}>Score Card — {period}</h3>
+                <div style={{display:'flex',alignItems:'center',gap:12}}>
+                  <span style={{fontSize:13,color:'var(--muted)'}}>Weighted Score:</span>
+                  <span style={{fontSize:24,fontWeight:800,color:totalWeightedScore!=='-'&&parseFloat(totalWeightedScore)>=3.5?'var(--green)':'var(--orange)'}}>{totalWeightedScore}</span>
+                  <span style={{fontSize:11,color:'var(--muted)'}}>/5.00</span>
+                </div>
+              </div>
+              <div style={{overflowX:'auto'}}>
+                <table className="score-table">
+                  <thead><tr><th style={{textAlign:'left',minWidth:200}}>KPI</th><th style={{width:80}}>Weight</th><th style={{width:100}}>คะแนน 1H</th><th style={{width:100}}>คะแนน Y26</th><th style={{width:100}}>Weighted</th></tr></thead>
+                  <tbody>
+                    {(()=>{let cc='';const rows=[];sc.items.forEach((item,idx)=>{if(item.category!==cc){cc=item.category;const cw=categoryScores[cc];rows.push(<tr key={'c-'+cc} className="cat-header"><td colSpan="5"><span className={`kpi-type ${typeClass[cc]||'type-corporate'}`} style={{marginRight:8}}>{cc}</span>{cw&&<span style={{fontSize:11,color:'var(--muted)'}}>({cw.totalWeight}%)</span>}</td></tr>);}const w=item.score1H!==null?(item.score1H*item.weight/100).toFixed(2):'-';rows.push(<tr key={idx} className="kpi-row"><td>{item.kpiName}</td><td className="weight-cell">{item.weight}%</td><td><input type="number" className="score-input" min="0" max="5" step="0.5" value={item.score1H===null?'':item.score1H} onChange={e=>handleScoreChange(idx,'score1H',e.target.value)} placeholder="0-5" /></td><td><input type="number" className="score-input" min="0" max="5" step="0.5" value={item.scoreY===null?'':item.scoreY} onChange={e=>handleScoreChange(idx,'scoreY',e.target.value)} placeholder="0-5" /></td><td style={{fontWeight:700,color:w!=='-'?'var(--teal)':'var(--muted)'}}>{w}</td></tr>);});return rows;})()}
+                    <tr className="total-row"><td style={{textAlign:'right',fontWeight:800}}>Total</td><td style={{fontWeight:800}}>100%</td><td style={{fontWeight:800,fontSize:16,color:'var(--blue-d)'}}>{totalWeightedScore}</td><td>-</td><td>-</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ) : (<div className="empty-state"><i className="fas fa-clipboard-list"></i><p>ยังไม่มี Score Card สำหรับ {user?.name} ในช่วง {period}</p></div>)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════
+// WEIGHT MATRIX (Editable)
+// ══════════════════════════════════════════════════
+function WeightMatrixPage({ weightMatrix, setWeightMatrix, isMD, isEditable, notify, editQueue, setEditQueue, currentUser }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(JSON.parse(JSON.stringify(weightMatrix)));
+  const positions = ['MD','Director','Senior Manager','Manager','Asst. Manager','Supervisor','Senior Officer','Officer','Junior','Staff'];
+  const categories = [
+    { key:'indy', label:'Indy KPIs', color:'#B45309', bg:'#FEF3C7' },
+    { key:'teamJoint', label:'Team/Joint KPIs', color:'#6D28D9', bg:'#EDE9FE' },
+    { key:'corporate', label:'Corporate Perf.', color:'#059669', bg:'#D1FAE5' },
+    { key:'culture', label:'Culture', color:'#BE185D', bg:'#FCE7F3' },
+  ];
+
+  const startEdit = () => { setDraft(JSON.parse(JSON.stringify(weightMatrix))); setEditing(true); };
+  const cancelEdit = () => setEditing(false);
+
+  const handleDraftChange = (pos, key, val) => {
+    setDraft(prev => {
+      const n = {...prev};
+      n[pos] = {...n[pos], [key]: parseInt(val)||0};
+      return n;
+    });
+  };
+
+  const saveWeights = () => {
+    // Validate totals = 100
+    for(const pos of positions) {
+      const w = draft[pos];
+      const total = w.indy + w.teamJoint + w.corporate + w.culture;
+      if(total !== 100) { notify(`${pos}: รวมต้องเท่ากับ 100% (ปัจจุบัน ${total}%)`,'warning'); return; }
+    }
+    if(isMD) {
+      setWeightMatrix(draft);
+      notify('อัปเดต Weight Matrix สำเร็จ');
+    } else {
+      setEditQueue(prev=>[...prev,{ id:nid(), type:'weight-matrix', oldData:JSON.parse(JSON.stringify(weightMatrix)), newData:JSON.parse(JSON.stringify(draft)), requestedBy:currentUser.id, requestedAt:new Date().toISOString().slice(0,10) }]);
+      notify('ส่งคำขอแก้ไข Weight Matrix ให้ MD Approve','warning');
+    }
+    setEditing(false);
+  };
+
+  return (
+    <div>
+      <div className="breadcrumb"><span className="breadcrumb-item current"><i className="fas fa-balance-scale" style={{marginRight:4}}></i> Weight Matrix</span></div>
+      <div className="card">
+        <div className="card-header">
+          <h3 style={{fontSize:15,fontWeight:800}}>น้ำหนัก KPI ตามระดับตำแหน่ง (%)</h3>
+          <div>
+            {!editing && isEditable && <button className="btn btn-primary btn-sm" onClick={startEdit}><i className="fas fa-edit"></i> แก้ไข</button>}
+            {editing && <><button className="btn btn-outline btn-sm" onClick={cancelEdit} style={{marginRight:6}}>ยกเลิก</button><button className="btn btn-success btn-sm" onClick={saveWeights}><i className="fas fa-save"></i> บันทึก</button></>}
+            {!isEditable && <span className="locked-indicator"><i className="fas fa-lock"></i> View Only</span>}
+          </div>
+        </div>
+        <div style={{overflowX:'auto',padding:20}}>
+          {editing && <div style={{padding:'8px 12px',background:'#FEF3C7',borderRadius:8,marginBottom:12,fontSize:12,color:'#92400E'}}><i className="fas fa-exclamation-triangle" style={{marginRight:6}}></i>แต่ละตำแหน่งรวมต้องเท่ากับ 100% | การแก้ไขต้อง MD Approve</div>}
+          <table className="weight-matrix">
+            <thead>
+              <tr>
+                <th style={{minWidth:130}}>ตำแหน่ง</th>
+                {categories.map(c=>(<th key={c.key} style={{background:c.bg,color:c.color,minWidth:120}}>{c.label}</th>))}
+                <th style={{background:'#F1F5F9',minWidth:80}}>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {positions.map(pos=>{
+                const w = editing ? draft[pos] : weightMatrix[pos];
+                if(!w) return null;
+                const total = w.indy+w.teamJoint+w.corporate+w.culture;
+                return (
+                  <tr key={pos}>
+                    <td className="row-label">{pos}</td>
+                    {categories.map(c=>(
+                      <td key={c.key}>
+                        {editing ? (
+                          <input type="number" className="weight-edit-input" min="0" max="100" value={w[c.key]} onChange={e=>handleDraftChange(pos,c.key,e.target.value)} />
+                        ) : (
+                          <span style={{color:w[c.key]>0?c.color:'#CBD5E1',fontWeight:w[c.key]>0?700:400}}>{w[c.key]}%</span>
+                        )}
+                      </td>
+                    ))}
+                    <td style={{fontWeight:800,color:total===100?'var(--green)':'var(--red)'}}>{total}%</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div className="card" style={{marginTop:20}}>
+        <div className="card-header"><h3 style={{fontSize:14,fontWeight:800}}>สิทธิ์การมองเห็น & การแก้ไข</h3></div>
+        <div className="card-body" style={{fontSize:13,lineHeight:2}}>
+          <p><span className="perm-badge perm-all">Tier 1</span> <strong>MD / Director / HR</strong> — เห็น KPI ทุกทีมทุกคน | แก้ไข KPI ได้</p>
+          <p><span className="perm-badge perm-team">Tier 2</span> <strong>Senior Manager</strong> — เห็น KPI ของทีมตัวเอง + เพื่อนระดับเดียวกัน | แก้ไข KPI ได้</p>
+          <p><span className="perm-badge perm-sub">Tier 3</span> <strong>Manager / Asst. Manager / Sr. Officer</strong> — เห็น KPI ตัวเอง + น้องในสังกัด | ไม่สามารถแก้ไข</p>
+          <p><span className="perm-badge perm-self">Tier 4</span> <strong>Officer / Junior / Staff</strong> — เห็นเฉพาะ KPI ของตัวเอง | ไม่สามารถแก้ไข</p>
+          <p style={{marginTop:8}}><span className="perm-badge perm-edit">Edit</span> ทุกการแก้ไข KPI ต้องได้รับ Approve จาก MD ก่อนมีผล</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════
+// EMPLOYEES / ROLES PAGE
+// ══════════════════════════════════════════════════
+function EmployeesPage({ employees, setEmployees, teams, currentUser, notify, isMD, tier }) {
+  const [search, setSearch] = useState('');
+  const [deptFilter, setDeptFilter] = useState('all');
+  const [posFilter, setPosFilter] = useState('all');
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editEmp, setEditEmp] = useState(null);
+
+  const filtered = employees.filter(e=>{
+    if(deptFilter!=='all' && e.dept!==deptFilter) return false;
+    if(posFilter!=='all' && e.position!==posFilter) return false;
+    if(search && !e.name.toLowerCase().includes(search.toLowerCase())) return false;
+    return true;
+  });
+
+  const positions = [...new Set(employees.map(e=>e.position))].sort((a,b)=>POSITION_LEVELS_ORDER.indexOf(a)-POSITION_LEVELS_ORDER.indexOf(b));
+
+  const handleSaveEmp = (data) => {
+    if(data.id) {
+      setEmployees(prev=>prev.map(e=>e.id===data.id?{...e,...data}:e));
+      notify(`อัปเดตข้อมูล ${data.name} สำเร็จ`);
+    } else {
+      const newId = nid();
+      setEmployees(prev=>[...prev,{...data, id:newId, color:getDept(data.dept)?.color||'#64748B'}]);
+      notify(`เพิ่ม ${data.name} สำเร็จ`);
+    }
+    setShowAddModal(false);
+    setEditEmp(null);
+  };
+
+  const handleDelete = (emp) => {
+    if(!confirm(`ลบ ${emp.name} ออกจากระบบ?`)) return;
+    setEmployees(prev=>prev.filter(e=>e.id!==emp.id));
+    notify(`ลบ ${emp.name} แล้ว`);
+  };
+
+  return (
+    <div>
+      <div className="breadcrumb"><span className="breadcrumb-item current"><i className="fas fa-id-card-alt" style={{marginRight:4}}></i> Employee Management</span></div>
+
+      <div className="stats-row" style={{gridTemplateColumns:'repeat(3,1fr)'}}>
+        <div className="stat-card"><div className="stat-icon" style={{background:'#DBEAFE',color:'#3B82F6'}}><i className="fas fa-users"></i></div><div><div className="stat-value">{employees.length}</div><div className="stat-label">Total Employees</div></div></div>
+        <div className="stat-card"><div className="stat-icon" style={{background:'#EDE9FE',color:'#7C3AED'}}><i className="fas fa-sitemap"></i></div><div><div className="stat-value">{[...new Set(employees.map(e=>e.team))].length}</div><div className="stat-label">Teams</div></div></div>
+        <div className="stat-card"><div className="stat-icon" style={{background:'#DCFCE7',color:'#16A34A'}}><i className="fas fa-user-shield"></i></div><div><div className="stat-value">{employees.filter(e=>EDIT_ROLES.includes(e.position)).length}</div><div className="stat-label">Can Edit KPIs</div></div></div>
+      </div>
+
+      <div className="filter-bar">
+        <input className="search-box" placeholder="ค้นหาชื่อพนักงาน..." value={search} onChange={e=>setSearch(e.target.value)} />
+        <select className="filter-select" value={deptFilter} onChange={e=>setDeptFilter(e.target.value)}>
+          <option value="all">ทุกฝ่ายหลัก</option>
+          {DEPARTMENTS.map(d=>(<option key={d.id} value={d.id}>{d.name}</option>))}
+        </select>
+        <select className="filter-select" value={posFilter} onChange={e=>setPosFilter(e.target.value)}>
+          <option value="all">ทุกตำแหน่ง</option>
+          {positions.map(p=>(<option key={p} value={p}>{p}</option>))}
+        </select>
+        {(isMD||tier===1) && <button className="btn btn-primary" onClick={()=>setShowAddModal(true)}><i className="fas fa-user-plus"></i> เพิ่มพนักงาน</button>}
+      </div>
+
+      <div className="card">
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th></th><th>ชื่อ</th><th>ตำแหน่ง</th><th>ฝ่ายหลัก</th><th>ทีม</th><th>Report To</th><th>Visibility</th><th>Edit KPI</th><th></th></tr></thead>
+            <tbody>
+              {filtered.map(e=>{
+                const empTier = VISIBILITY_TIER[e.position]||4;
+                const canEdit = EDIT_ROLES.includes(e.position);
+                const manager = e.reportTo ? employees.find(m=>m.id===e.reportTo) : null;
+                return (
+                  <tr key={e.id}>
+                    <td><div className="user-avatar" style={{background:e.color,width:32,height:32,fontSize:11,borderRadius:8}}>{e.name[3]}</div></td>
+                    <td style={{fontWeight:600}}>{e.name}</td>
+                    <td>{e.position}</td>
+                    <td style={{fontSize:12}}>{getDept(e.dept)?.name}</td>
+                    <td style={{fontSize:12}}>{getTeam(e.team,teams)?.name}</td>
+                    <td style={{fontSize:12,color:manager?'var(--text)':'var(--muted)'}}>{manager?.name||'—'}</td>
+                    <td><span className={`perm-badge ${empTier===1?'perm-all':empTier===2?'perm-team':empTier===3?'perm-sub':'perm-self'}`}>Tier {empTier}</span></td>
+                    <td>{canEdit ? <span className="perm-badge perm-edit"><i className="fas fa-edit" style={{fontSize:9}}></i> Edit</span> : <span className="perm-badge perm-none">No</span>}</td>
+                    <td>
+                      {(isMD||tier===1) && (
+                        <div style={{display:'flex',gap:4}}>
+                          <button className="btn btn-outline btn-xs" onClick={()=>setEditEmp(e)}><i className="fas fa-edit"></i></button>
+                          <button className="btn btn-danger btn-xs" onClick={()=>handleDelete(e)}><i className="fas fa-trash"></i></button>
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {(showAddModal||editEmp) && <EmployeeModal emp={editEmp} employees={employees} teams={teams} onSave={handleSaveEmp} onClose={()=>{setShowAddModal(false);setEditEmp(null)}} />}
+    </div>
+  );
+}
+
+// ── Employee Add/Edit Modal
+function EmployeeModal({ emp, employees, teams, onSave, onClose }) {
+  const [form, setForm] = useState(emp ? { id:emp.id, name:emp.name, position:emp.position, dept:emp.dept, team:emp.team, reportTo:emp.reportTo||'' } : { name:'', position:'Officer', dept:'sales', team:'t_sales', reportTo:'' });
+
+  const availableManagers = employees.filter(e => e.id !== form.id);
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal" onClick={e=>e.stopPropagation()}>
+        <div className="modal-header">
+          <h2>{emp?'แก้ไขข้อมูลพนักงาน':'เพิ่มพนักงานใหม่'}</h2>
+          <button className="modal-close" onClick={onClose}>&times;</button>
+        </div>
+        <div className="modal-body">
+          <div className="form-group"><label className="form-label">ชื่อ</label><input className="form-input" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="เช่น คุณสมศรี" /></div>
+          <div className="form-row">
+            <div className="form-group">
+              <label className="form-label">ตำแหน่ง</label>
+              <select className="form-select" value={form.position} onChange={e=>setForm({...form,position:e.target.value})}>
+                {POSITION_LEVELS_ORDER.map(p=>(<option key={p}>{p}</option>))}
+              </select>
+            </div>
+            <div className="form-group">
+              <label className="form-label">ฝ่ายหลัก</label>
+              <select className="form-select" value={form.dept} onChange={e=>setForm({...form,dept:e.target.value})}>
+                {DEPARTMENTS.map(d=>(<option key={d.id} value={d.id}>{d.name}</option>))}
+              </select>
+            </div>
+          </div>
+          <div className="form-row">
+            <div className="form-group">
+              <label className="form-label">ทีม</label>
+              <select className="form-select" value={form.team} onChange={e=>setForm({...form,team:e.target.value})}>
+                {teams.filter(t=>t.id!=='t_company').map(t=>(<option key={t.id} value={t.id}>{t.name}</option>))}
+              </select>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Report To (หัวหน้า)</label>
+              <select className="form-select" value={form.reportTo} onChange={e=>setForm({...form,reportTo:e.target.value})}>
+                <option value="">— ไม่มี (Top Level) —</option>
+                {availableManagers.map(m=>(<option key={m.id} value={m.id}>{m.name} ({m.position})</option>))}
+              </select>
+            </div>
+          </div>
+          <div style={{padding:12,background:'#F8FAFC',borderRadius:8,marginTop:8}}>
+            <div style={{fontSize:12,fontWeight:700,color:'var(--muted)',marginBottom:4}}>PREVIEW สิทธิ์</div>
+            <div style={{display:'flex',gap:8,alignItems:'center'}}>
+              <span className={`perm-badge ${(VISIBILITY_TIER[form.position]||4)===1?'perm-all':(VISIBILITY_TIER[form.position]||4)===2?'perm-team':(VISIBILITY_TIER[form.position]||4)===3?'perm-sub':'perm-self'}`}>
+                Tier {VISIBILITY_TIER[form.position]||4}
+              </span>
+              <span style={{fontSize:12,color:'var(--muted)'}}>
+                {(VISIBILITY_TIER[form.position]||4)===1?'เห็นทุก KPI ทุกทีม':(VISIBILITY_TIER[form.position]||4)===2?'เห็น KPI ทีมตัวเอง + เพื่อนร่วมระดับ':(VISIBILITY_TIER[form.position]||4)===3?'เห็น KPI ตัวเอง + น้องในสังกัด':'เห็นเฉพาะ KPI ตัวเอง'}
+              </span>
+              {EDIT_ROLES.includes(form.position) && <span className="perm-badge perm-edit"><i className="fas fa-edit" style={{fontSize:9}}></i> Can Edit KPIs</span>}
+            </div>
+          </div>
+        </div>
+        <div className="modal-footer">
+          <button className="btn btn-outline" onClick={onClose}>ยกเลิก</button>
+          <button className="btn btn-primary" onClick={()=>onSave(form)} disabled={!form.name}><i className="fas fa-save"></i> บันทึก</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════
+// APPROVALS PAGE
+// ══════════════════════════════════════════════════
+function ApprovalsPage({ companyKpis, setCompanyKpis, teamKpis, setTeamKpis, editQueue, setEditQueue, currentUser, notify, weightMatrix, setWeightMatrix, isMD }) {
+  const pendingCK = companyKpis.filter(k=>k.status==='pending'||k.status==='edit-pending');
+  const pendingTK = teamKpis.filter(k=>k.status==='pending'||k.status==='edit-pending');
+
+  const approveCK = (k) => { setCompanyKpis(prev=>prev.map(x=>x.id===k.id?{...x,status:'approved'}:x)); notify(`"${k.kpiName}" อนุมัติแล้ว`); };
+  const approveTK = (k) => { setTeamKpis(prev=>prev.map(x=>x.id===k.id?{...x,status:'approved'}:x)); notify(`"${k.kpiName}" อนุมัติแล้ว`); };
+  const rejectCK = (k) => { setCompanyKpis(prev=>prev.map(x=>x.id===k.id?{...x,status:'rejected'}:x)); notify(`"${k.kpiName}" ถูกปฏิเสธ`,'warning'); };
+  const rejectTK = (k) => { setTeamKpis(prev=>prev.map(x=>x.id===k.id?{...x,status:'rejected'}:x)); notify(`"${k.kpiName}" ถูกปฏิเสธ`,'warning'); };
+
+  const approveEditReq = (req) => {
+    if(req.type==='company-kpi') {
+      setCompanyKpis(prev=>prev.map(k=>k.id===req.targetId?{...k,...req.newData,status:'approved'}:k));
+    } else if(req.type==='team-kpi') {
+      setTeamKpis(prev=>prev.map(k=>k.id===req.targetId?{...k,...req.newData,status:'approved'}:k));
+    } else if(req.type==='weight-matrix') {
+      setWeightMatrix(req.newData);
+    }
+    setEditQueue(prev=>prev.filter(e=>e.id!==req.id));
+    notify('อนุมัติการแก้ไขสำเร็จ');
+  };
+
+  const rejectEditReq = (req) => {
+    if(req.type==='company-kpi') {
+      setCompanyKpis(prev=>prev.map(k=>k.id===req.targetId?{...k,status:'approved'}:k));
+    } else if(req.type==='team-kpi') {
+      setTeamKpis(prev=>prev.map(k=>k.id===req.targetId?{...k,status:'approved'}:k));
+    }
+    setEditQueue(prev=>prev.filter(e=>e.id!==req.id));
+    notify('ปฏิเสธการแก้ไข','warning');
+  };
+
+  const total = pendingCK.length + pendingTK.length + editQueue.length;
+
+  return (
+    <div>
+      <div className="breadcrumb"><span className="breadcrumb-item current"><i className="fas fa-clipboard-check" style={{marginRight:4}}></i> Approvals</span></div>
+
+      {!isMD && <div style={{padding:'10px 16px',background:'#FEF2F2',borderRadius:8,marginBottom:16,fontSize:13,color:'#991B1B'}}><i className="fas fa-lock" style={{marginRight:6}}></i>เฉพาะ MD เท่านั้นที่สามารถ Approve/Reject ได้</div>}
+
+      {total===0 ? (
+        <div className="empty-state" style={{background:'#fff',borderRadius:12,boxShadow:'var(--shadow)'}}><i className="fas fa-check-double" style={{color:'var(--green)',opacity:1}}></i><p style={{fontSize:16,fontWeight:700,color:'var(--green)'}}>ไม่มีรายการรออนุมัติ</p></div>
+      ) : (
+        <div>
+          {/* Edit Queue */}
+          {editQueue.length>0 && (
+            <div className="card" style={{marginBottom:20}}>
+              <div className="card-header"><h3 style={{fontSize:15,fontWeight:800}}><i className="fas fa-edit" style={{marginRight:8,color:'var(--amber)'}}></i>คำขอแก้ไข รอ MD Approve ({editQueue.length})</h3></div>
+              <div className="table-wrap">
+                <table>
+                  <thead><tr><th>ประเภท</th><th>รายการ</th><th>ขอแก้ไขโดย</th><th>วันที่</th><th></th></tr></thead>
+                  <tbody>
+                    {editQueue.map(req=>{
+                      const requester = EMPLOYEES_INIT.find(e=>e.id===req.requestedBy);
+                      return (
+                        <tr key={req.id}>
+                          <td><span className="badge badge-edit-pending">{req.type==='weight-matrix'?'Weight Matrix':req.type==='company-kpi'?'Company KPI':'Team KPI'}</span></td>
+                          <td style={{fontWeight:600}}>{req.type==='weight-matrix'?'แก้ไขน้ำหนัก KPI':(req.newData?.kpiName||req.oldData?.kpiName)}</td>
+                          <td style={{fontSize:12}}>{requester?.name} ({requester?.position})</td>
+                          <td style={{fontSize:12,color:'var(--muted)'}}>{req.requestedAt}</td>
+                          <td>{isMD && <div style={{display:'flex',gap:4}}><button className="btn btn-success btn-xs" onClick={()=>approveEditReq(req)}><i className="fas fa-check"></i> Approve</button><button className="btn btn-danger btn-xs" onClick={()=>rejectEditReq(req)}><i className="fas fa-times"></i></button></div>}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {pendingCK.length>0 && (
+            <div className="card" style={{marginBottom:20}}>
+              <div className="card-header"><h3 style={{fontSize:15,fontWeight:800}}>Company KPIs รอ Approve ({pendingCK.length})</h3></div>
+              <div className="table-wrap">
+                <table>
+                  <thead><tr><th>KPI</th><th>Target</th><th>Status</th><th></th></tr></thead>
+                  <tbody>{pendingCK.map(k=>(<tr key={k.id}><td style={{fontWeight:600}}>{k.kpiName}</td><td style={{fontWeight:700,color:'var(--blue-d)'}}>{k.target}</td><td><span className={`badge ${statusClass[k.status]}`}>{statusLabel[k.status]}</span></td><td>{isMD&&<div style={{display:'flex',gap:4}}><button className="btn btn-success btn-xs" onClick={()=>approveCK(k)}><i className="fas fa-check"></i></button><button className="btn btn-danger btn-xs" onClick={()=>rejectCK(k)}><i className="fas fa-times"></i></button></div>}</td></tr>))}</tbody>
+                </table>
+              </div>
+            </div>
+          )}
+          {pendingTK.length>0 && (
+            <div className="card">
+              <div className="card-header"><h3 style={{fontSize:15,fontWeight:800}}>Team KPIs รอ Approve ({pendingTK.length})</h3></div>
+              <div className="table-wrap">
+                <table>
+                  <thead><tr><th>ทีม</th><th>ประเภท</th><th>KPI</th><th>Target</th><th>Status</th><th></th></tr></thead>
+                  <tbody>{pendingTK.map(k=>{const t=getTeam(k.team,TEAMS_INIT);return(<tr key={k.id}><td style={{fontSize:12}}>{t?.name}</td><td><span className={`kpi-type ${typeClass[k.type]||''}`}>{k.type}</span></td><td style={{fontWeight:600}}>{k.kpiName}</td><td style={{fontWeight:700,color:'var(--blue-d)'}}>{k.target}</td><td><span className={`badge ${statusClass[k.status]}`}>{statusLabel[k.status]}</span></td><td>{isMD&&<div style={{display:'flex',gap:4}}><button className="btn btn-success btn-xs" onClick={()=>approveTK(k)}><i className="fas fa-check"></i></button><button className="btn btn-danger btn-xs" onClick={()=>rejectTK(k)}><i className="fas fa-times"></i></button></div>}</td></tr>);})}</tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════
+// FLOW PAGE
+// ══════════════════════════════════════════════════
+function FlowPage() {
+  const steps = [
+    { label:'MD กำหนด\nCompany KPIs', icon:'fa-crown', color:'#7C3AED', week:'Week 1' },
+    { label:'Director แตก\nTeam KPIs', icon:'fa-sitemap', color:'#2563EB', week:'Week 1-2' },
+    { label:'Manager กำหนด\nIndy KPIs', icon:'fa-tasks', color:'#0D9488', week:'Week 2-3' },
+    { label:'Officer/Staff\nรับทราบ', icon:'fa-user-check', color:'#D97706', week:'Week 3' },
+    { label:'MD Approve\nทุกการแก้ไข', icon:'fa-check-double', color:'#16A34A', week:'Ongoing' },
+    { label:'HR Lock\n& Consolidate', icon:'fa-lock', color:'#DC2626', week:'Week 4' },
+  ];
+
+  return (
+    <div>
+      <div className="breadcrumb"><span className="breadcrumb-item current"><i className="fas fa-project-diagram" style={{marginRight:4}}></i> Approval Flow</span></div>
+      <div className="card" style={{marginBottom:20}}>
+        <div className="card-header"><h3 style={{fontSize:15,fontWeight:800}}>KPI Approval Flow — Top-Down (MD → Officer)</h3></div>
+        <div className="card-body">
+          <div className="flow-visual">
+            {steps.map((s,i)=>(
+              <React.Fragment key={i}>
+                <div className="flow-node">
+                  <div className="flow-circle" style={{background:s.color,width:52,height:52,fontSize:18}}><i className={`fas ${s.icon}`}></i></div>
+                  <div className="flow-node-label" style={{maxWidth:100}}>{s.label.split('\n').map((l,j)=><span key={j}>{l}<br/></span>)}</div>
+                  <div style={{fontSize:10,color:'var(--blue)',fontWeight:700,marginTop:2}}>{s.week}</div>
+                </div>
+                {i<steps.length-1 && <div className="flow-connector" style={{background:`linear-gradient(90deg,${s.color},${steps[i+1].color})`}}></div>}
+              </React.Fragment>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}>
+        <div className="card">
+          <div className="card-header"><h3 style={{fontSize:14,fontWeight:800}}>สิทธิ์การแก้ไข KPI</h3></div>
+          <div className="card-body" style={{fontSize:13,lineHeight:2}}>
+            <p><i className="fas fa-edit" style={{color:'var(--purple)',marginRight:6}}></i> <strong>MD / Director / Senior Manager</strong> — สามารถแก้ไข KPI ได้</p>
+            <p><i className="fas fa-paper-plane" style={{color:'var(--amber)',marginRight:6}}></i> ทุกการแก้ไขจะถูกส่งให้ <strong>MD Approve</strong> ก่อนมีผล</p>
+            <p><i className="fas fa-check-circle" style={{color:'var(--green)',marginRight:6}}></i> MD สามารถ Approve/Reject ได้ทันที</p>
+            <p><i className="fas fa-lock" style={{color:'var(--red)',marginRight:6}}></i> ตำแหน่งอื่นเป็น <strong>View Only</strong></p>
+          </div>
+        </div>
+        <div className="card">
+          <div className="card-header"><h3 style={{fontSize:14,fontWeight:800}}>สิทธิ์การมองเห็น</h3></div>
+          <div className="card-body" style={{fontSize:13,lineHeight:2}}>
+            <p><span className="perm-badge perm-all">Tier 1</span> MD / Director / HR → <strong>เห็นทุก KPI ทุกทีม</strong></p>
+            <p><span className="perm-badge perm-team">Tier 2</span> Senior Manager → เห็นทีมตัวเอง + เพื่อนระดับเดียวกัน</p>
+            <p><span className="perm-badge perm-sub">Tier 3</span> Manager / AM / Sr.Officer → เห็น KPI ตัวเอง + น้อง</p>
+            <p><span className="perm-badge perm-self">Tier 4</span> Officer / Junior / Staff → <strong>เฉพาะ KPI ตัวเอง</strong></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════
+// CREATE KPI MODAL
+// ══════════════════════════════════════════════════
+function CreateKpiModal({ level, teamKpis, setTeamKpis, companyKpis, setCompanyKpis, selectedTeam, teams, onClose, notify, currentUser, isMD, editQueue, setEditQueue }) {
+  const [form, setForm] = useState({ kpiName:'', type:level==='company'?'Corporate':'Team KPIs', baseline:'', target:'', definition:'', measurement:'', weight:10, subTeam:'', team:selectedTeam||'t_sales' });
+  const teamObj = getTeam(form.team, teams);
+
+  const handleSubmit = () => {
+    if(!form.kpiName||!form.target) return;
+    const id = nid();
+    const status = isMD ? 'approved' : 'pending';
+    if(level==='company'){
+      setCompanyKpis(prev=>[...prev,{ id, type:form.type, kpiName:form.kpiName, baseline:form.baseline, target:form.target, definition:form.definition, measurement:form.measurement, status }]);
+    } else {
+      setTeamKpis(prev=>[...prev,{ id, team:form.team, subTeam:form.subTeam, type:form.type, kpiName:form.kpiName, baseline:form.baseline, target:form.target, definition:form.definition, measurement:form.measurement, status, weight:parseInt(form.weight)||10 }]);
+    }
+    notify(isMD?`"${form.kpiName}" สร้างและอนุมัติแล้ว`:`"${form.kpiName}" สร้างแล้ว — รอ MD Approve`, isMD?'success':'warning');
+    onClose();
+  };
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal modal-lg" onClick={e=>e.stopPropagation()}>
+        <div className="modal-header"><h2>เพิ่ม {level==='company'?'Company':'Team'} KPI ใหม่</h2><button className="modal-close" onClick={onClose}>&times;</button></div>
+        <div className="modal-body">
+          {!isMD && <div style={{padding:'8px 12px',background:'#FEF3C7',borderRadius:8,marginBottom:16,fontSize:12,color:'#92400E'}}><i className="fas fa-info-circle" style={{marginRight:6}}></i>KPI ที่สร้างจะต้องรอ MD Approve ก่อนมีผล</div>}
+          {level==='team' && <div className="form-row"><div className="form-group"><label className="form-label">ทีม</label><select className="form-select" value={form.team} onChange={e=>setForm({...form,team:e.target.value,subTeam:''})}>{teams.filter(t=>t.id!=='t_company').map(t=>(<option key={t.id} value={t.id}>{t.name}</option>))}</select></div><div className="form-group"><label className="form-label">Sub-Team</label><select className="form-select" value={form.subTeam} onChange={e=>setForm({...form,subTeam:e.target.value})}><option value="">— ไม่ระบุ —</option>{teamObj?.subTeams?.map(s=>(<option key={s} value={s}>{s}</option>))}</select></div></div>}
+          <div className="form-row"><div className="form-group"><label className="form-label">ประเภท KPI</label><select className="form-select" value={form.type} onChange={e=>setForm({...form,type:e.target.value})}>{level==='company'?<option>Corporate</option>:KPI_TYPES.map(t=>(<option key={t}>{t}</option>))}</select></div>{level==='team'&&<div className="form-group"><label className="form-label">Weight (%)</label><input className="form-input" type="number" min="1" max="100" value={form.weight} onChange={e=>setForm({...form,weight:e.target.value})} /></div>}</div>
+          <div className="form-group"><label className="form-label">KPI (ตัวชี้วัด)</label><input className="form-input" value={form.kpiName} onChange={e=>setForm({...form,kpiName:e.target.value})} placeholder="เช่น Revenue Growth 20%" /></div>
+          <div className="form-row"><div className="form-group"><label className="form-label">Baseline</label><input className="form-input" value={form.baseline} onChange={e=>setForm({...form,baseline:e.target.value})} /></div><div className="form-group"><label className="form-label">Target</label><input className="form-input" value={form.target} onChange={e=>setForm({...form,target:e.target.value})} /></div></div>
+          <div className="form-group"><label className="form-label">Definition</label><textarea className="form-textarea" value={form.definition} onChange={e=>setForm({...form,definition:e.target.value})} rows="2" /></div>
+          <div className="form-group"><label className="form-label">วิธีการวัด</label><textarea className="form-textarea" value={form.measurement} onChange={e=>setForm({...form,measurement:e.target.value})} rows="2" /></div>
+        </div>
+        <div className="modal-footer"><button className="btn btn-outline" onClick={onClose}>ยกเลิก</button><button className="btn btn-primary" onClick={handleSubmit} disabled={!form.kpiName||!form.target}><i className="fas fa-plus"></i> สร้าง KPI</button></div>
+      </div>
+    </div>
+  );
+}
+
+// ── RENDER ──
+ReactDOM.render(<App />, document.getElementById('root'));
+</script>
+</body>
+</html>
